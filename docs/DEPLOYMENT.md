@@ -55,7 +55,7 @@ echo "$DB_PASS"                                          # paste into DATABASE_U
 ```
 
 ### 4. Secrets file (as root)
-Generate each secret on the server and paste it in (`openssl rand -base64 32` for `APP_ENCRYPTION_KEY`; `openssl rand -base64 48` for `APP_HASH_SECRET` and `CRON_SECRET`):
+Values containing `&`, spaces or `$` must be in double quotes, because this file is also loaded by the shell. Generate each secret on the server and paste it in (`openssl rand -base64 32` for `APP_ENCRYPTION_KEY`; `openssl rand -base64 48` for `APP_HASH_SECRET` and `CRON_SECRET`):
 ```bash
 cat > /etc/tanvi/tanvi.env <<'EOF'
 DATABASE_URL=postgresql://tanvi:PASTE_DB_PASS@127.0.0.1:5432/tanvi
@@ -89,7 +89,8 @@ ALTER DATABASE tanvi OWNER TO tanvi;
 SQL
 ```
 - `DATABASE_URL` in `/etc/tanvi/tanvi.env` is then:
-  `postgresql://tanvi:<APP_DB_PASS>@<RDS_HOST>:5432/tanvi?sslmode=require&sslrootcert=/etc/tanvi/rds-ca.pem`
+  `DATABASE_URL="postgresql://tanvi:<APP_DB_PASS>@<RDS_HOST>:5432/tanvi?sslmode=require&sslrootcert=/etc/tanvi/rds-ca.pem"`
+  **Keep the double quotes.** The file is loaded with `. /etc/tanvi/tanvi.env` by `deploy.sh`, `backup.sh` and the manual steps. Unquoted, the shell treats `&` as "run in background": `DATABASE_URL` stays unset and the shell prints the full URL, password included.
   The app's driver verifies the certificate against that bundle. Prisma's migrate engine ignores `sslrootcert`, but still connects over TLS.
 
 ### 5. Get the code (as `tanvi`)
