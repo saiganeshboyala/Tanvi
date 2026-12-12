@@ -75,7 +75,7 @@ The GitHub repo is private, so give the server a read-only **deploy key**:
 sudo -iu tanvi
 ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519 && cat ~/.ssh/id_ed25519.pub
 # GitHub → repo → Settings → Deploy keys → Add (leave "write access" off)
-git clone git@github.com:revotron8753/Tanvi.git /srv/tanvi/app
+git clone git@github.com:saiganeshboyala/Tanvi.git /srv/tanvi/app
 chmod +x /srv/tanvi/app/deploy/server/*.sh
 ```
 
