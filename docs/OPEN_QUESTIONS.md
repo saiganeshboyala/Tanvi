@@ -62,7 +62,7 @@ You asked me to proceed without answering these, so I used the stated defaults. 
 - [ ] Off-server backup destination (the VPS keeps 14 days locally; a second copy must live elsewhere)
 - [ ] Object storage provider (S3, R2, GCS). *Phase 2 ships a local-disk driver only (`STORAGE_LOCAL_DIR`); an S3-compatible driver is not written until this is answered. Local disk is not suitable for multi-instance or serverless hosting.*
 - [ ] Email provider for order emails and guest access links
-- [ ] Domain name
+- [x] Domain name: **tanvilabel.com** (DNS at Hostinger). Database: **Amazon RDS PostgreSQL 18** (`database-2`, ap-south-1).
 
 ---
 

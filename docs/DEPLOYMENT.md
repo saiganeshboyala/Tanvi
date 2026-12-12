@@ -69,6 +69,29 @@ chown root:tanvi /etc/tanvi/tanvi.env && chmod 640 /etc/tanvi/tanvi.env
 ```
 **Back up `APP_ENCRYPTION_KEY` somewhere safe off the server** (e.g. a password manager). If you lose it, every admin's MFA enrolment becomes unreadable.
 
+### 4b. Using Amazon RDS instead of PostgreSQL on the instance (current production setup)
+Production uses RDS PostgreSQL 18 (`database-2`, ap-south-1, database `tanvi`). Skip the database lines of step 3 (and the `postgresql` package in step 2) and do this instead:
+- **RDS security group:** allow inbound **PostgreSQL 5432 only from the EC2 instance's security group** (not 0.0.0.0/0). Set *Publicly accessible* to **No**. RDS and EC2 must be in the same VPC.
+- **RDS backups:** check automated backups are on (retention 7 days or more).
+- **On the instance (as root):**
+  - Install `psql`/`pg_dump` 18 from the PostgreSQL apt repo. It must match the server's major version or `backup.sh` fails.
+  - Download the RDS CA bundle. RDS forces TLS, and Node does not trust Amazon's CA by default.
+  - Create a dedicated app role instead of using the master user.
+```bash
+apt -y install postgresql-common && /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh && apt -y install postgresql-client-18
+curl -fsSL -o /etc/tanvi/rds-ca.pem https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem && chmod 644 /etc/tanvi/rds-ca.pem
+RDS_HOST=database-2.c7e6gsm8sl7x.ap-south-1.rds.amazonaws.com
+APP_DB_PASS="$(openssl rand -hex 24)"
+psql "host=$RDS_HOST port=5432 dbname=tanvi user=postgres sslmode=verify-full sslrootcert=/etc/tanvi/rds-ca.pem" -v pw="$APP_DB_PASS" <<'SQL'
+CREATE ROLE tanvi LOGIN PASSWORD :'pw';
+GRANT tanvi TO postgres;
+ALTER DATABASE tanvi OWNER TO tanvi;
+SQL
+```
+- `DATABASE_URL` in `/etc/tanvi/tanvi.env` is then:
+  `postgresql://tanvi:<APP_DB_PASS>@<RDS_HOST>:5432/tanvi?sslmode=require&sslrootcert=/etc/tanvi/rds-ca.pem`
+  The app's driver verifies the certificate against that bundle. Prisma's migrate engine ignores `sslrootcert`, but still connects over TLS.
+
 ### 5. Get the code (as `tanvi`)
 The GitHub repo is private, so give the server a read-only **deploy key**:
 ```bash

@@ -13,6 +13,15 @@ set -a
 . "$ENV_FILE"
 set +a
 
+# The query string is dropped below, so carry the TLS settings (needed for Amazon RDS) via libpq env vars.
+# pg_dump must be the same major version as the server or newer (RDS PostgreSQL 18 -> postgresql-client-18).
+case "$DATABASE_URL" in
+  *sslrootcert=*)
+    PGSSLROOTCERT="$(sed -n 's/.*sslrootcert=\([^&]*\).*/\1/p' <<<"$DATABASE_URL")"
+    export PGSSLMODE=verify-full PGSSLROOTCERT
+    ;;
+esac
+
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"
 umask 077
 mkdir -p "$DEST"
