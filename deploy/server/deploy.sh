@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Pull the latest main, install, migrate, build and restart. Run on the VPS as the `tanvi` user:
-#   /srv/tanvi/app/deploy/hostinger-vps/deploy.sh
+#   /srv/tanvi/app/deploy/server/deploy.sh
 set -euo pipefail
 
 APP_DIR=/srv/tanvi/app
