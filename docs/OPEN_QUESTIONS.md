@@ -20,7 +20,7 @@ You asked me to proceed without answering these, so I used the stated defaults. 
 - [x] **Q8 Money column size**: `Int` paise (max about ₹2.1 crore per value). Tell me if a single order could exceed that.
 - [ ] **Q9 🟡 Password reset / staff invites**: needs an email provider. Until then a Super Admin sets temporary passwords.
 - [ ] **Q10 🟢 Fonts**: Cormorant Garamond + DM Sans in use (working default). Confirm or switch.
-- [ ] **Q11 🟡 Deployment proxy**: client IP for rate limiting is read from `X-Forwarded-For`. *Planned answer: Nginx on the Lightsail instance overwrites it with `$remote_addr` (`deploy/server/nginx-tanvi.conf`). Close once it has been checked on the live server. If a CDN is added in front, revisit.*
+- [ ] **Q11 🟡 Deployment proxy**: client IP for rate limiting is read from `X-Forwarded-For`. *Planned answer: Nginx on the EC2 instance overwrites it with `$remote_addr` (`deploy/server/nginx-tanvi.conf`). Close once it has been checked on the live server. If a CDN is added in front, revisit.*
 
 ---
 
@@ -58,7 +58,7 @@ You asked me to proceed without answering these, so I used the stated defaults. 
 - [ ] Shipping rates: flat, weight-based, zone-based? Free-shipping threshold?
 
 ### 🟢 Infrastructure
-- [x] Hosting target: **AWS Lightsail**, one Ubuntu instance in ap-south-1 (2026-12-12). Setup in DEPLOYMENT.md; instance not created yet.
+- [x] Hosting target: **AWS EC2**, one Ubuntu instance in ap-south-1, app run by PM2 (2026-12-12). Setup in DEPLOYMENT.md; instance not launched yet.
 - [ ] Off-server backup destination (the VPS keeps 14 days locally; a second copy must live elsewhere)
 - [ ] Object storage provider (S3, R2, GCS). *Phase 2 ships a local-disk driver only (`STORAGE_LOCAL_DIR`); an S3-compatible driver is not written until this is answered. Local disk is not suitable for multi-instance or serverless hosting.*
 - [ ] Email provider for order emails and guest access links

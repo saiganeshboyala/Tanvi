@@ -21,6 +21,15 @@ export default tseslint.config(
     rules: { "no-console": "off" },
   },
   {
+    // PM2 process files must be CommonJS (the repo is "type": "module").
+    files: ["deploy/**/*.cjs"],
+    languageOptions: {
+      sourceType: "commonjs",
+      globals: { require: "readonly", module: "writable", __dirname: "readonly" },
+    },
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
+  {
     // Module boundary: UI/route code never imports the Prisma client directly except via @tanvi/database in server files.
     files: ["apps/web/src/components/**", "packages/ui/**"],
     rules: {
